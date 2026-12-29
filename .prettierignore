@@ -1,3 +1,6 @@
 plugin/
 public/
 node_modules/
+
+# release-please writes it compact on every release
+.release-please-manifest.json
