@@ -49,6 +49,17 @@ export function rendersOnGpu(settings: Config, gpu: GpuResult, tag: string): boo
 }
 
 /**
+ * The tag of an image reference such as `npgause/opencpn-kiosk:pi`, or
+ * undefined when it carries none. The status route reads the rendering path
+ * from the tag the container actually runs: after a tag change the running
+ * container keeps the old one until the new one has started.
+ */
+export function imageTag(image: string): string | undefined {
+  const colon = image.lastIndexOf(':')
+  return colon > image.lastIndexOf('/') ? image.slice(colon + 1) : undefined
+}
+
+/**
  * Build the declarative spec for the OpenCPN container.
  *
  * PURE, and stable for stable inputs. signalk-container recreates the

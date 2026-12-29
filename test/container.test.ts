@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SCHEMA_DEFAULTS, type Config } from '../src/config/schema.js'
-import { IMAGE, OPENCPN_DATA_PATH, buildContainerConfig } from '../src/container.js'
+import { IMAGE, OPENCPN_DATA_PATH, buildContainerConfig, imageTag } from '../src/container.js'
 import type { GpuResult } from '../src/gpu.js'
 
 const NO_GPU: GpuResult = { available: false, groups: [] }
@@ -161,5 +161,18 @@ describe('buildContainerConfig', () => {
     const snapshot = JSON.stringify(settings)
     buildContainerConfig(settings, GPU, 'x86', HOST_DATA)
     expect(JSON.stringify(settings)).toBe(snapshot)
+  })
+})
+
+describe('imageTag', () => {
+  it('reads the tag of an image reference', () => {
+    expect(imageTag('npgause/opencpn-kiosk:pi')).toBe('pi')
+    expect(imageTag('localhost:5000/npgause/opencpn-kiosk:x86')).toBe('x86')
+  })
+
+  it('returns undefined for a reference without a tag', () => {
+    expect(imageTag('npgause/opencpn-kiosk')).toBeUndefined()
+    expect(imageTag('localhost:5000/npgause/opencpn-kiosk')).toBeUndefined()
+    expect(imageTag('')).toBeUndefined()
   })
 })

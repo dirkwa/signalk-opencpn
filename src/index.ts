@@ -15,6 +15,7 @@ import {
   IMAGE,
   OPENCPN_DATA_PATH,
   buildContainerConfig,
+  imageTag,
   rendersOnGpu
 } from './container.js'
 import { CHARTS_MOUNT, findChartsPath } from './charts.js'
@@ -464,7 +465,7 @@ export default function (app: OpenCpnApp): Plugin {
             rendering: rendersOnGpu(
               settings,
               gpu,
-              settings.resolvedImageTag ?? resolveTag(settings.imageTag)
+              imageTag(info.image) ?? settings.resolvedImageTag ?? resolveTag(settings.imageTag)
             )
               ? 'gpu'
               : 'software',
