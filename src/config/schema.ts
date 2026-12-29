@@ -4,6 +4,10 @@ import { TAG_AUTO } from '../arch.js'
 /** Xpra's HTML5 client port, and the image's own default. */
 export const DEFAULT_PORT = 14500
 
+export const RENDERING_AUTO = 'auto'
+export const RENDERING_GPU = 'gpu'
+export const RENDERING_SOFTWARE = 'software'
+
 /**
  * Deliberately small. House style across the Signal K plugins here is to keep
  * the RJSF form minimal and put real UI in the federated config panel.
@@ -60,6 +64,19 @@ export const ConfigSchema = Type.Object({
     description:
       'Mounts that plugin\u2019s chart directory into OpenCPN, which reads its MBTiles natively. Ignored when the plugin is not installed.'
   }),
+  rendering: Type.Union(
+    [
+      Type.Literal(RENDERING_AUTO, { title: 'Auto (GPU on x86, software on Raspberry Pi)' }),
+      Type.Literal(RENDERING_GPU, { title: 'GPU through VirtualGL' }),
+      Type.Literal(RENDERING_SOFTWARE, { title: 'Software (Mesa llvmpipe)' })
+    ],
+    {
+      default: RENDERING_AUTO,
+      title: 'OpenGL rendering',
+      description:
+        'How OpenCPN draws its charts; MBTiles need OpenGL. Auto uses the GPU on x86 and software on a Raspberry Pi. GPU applies only when /dev/dri is found, otherwise OpenCPN renders in software. If the container cannot open the GPU it finds, OpenCPN has no OpenGL at all, so choose Software then.'
+    }
+  ),
   memoryLimit: Type.String({
     default: '2g',
     title: 'Memory limit',
@@ -80,5 +97,6 @@ export const SCHEMA_DEFAULTS: Config = {
   imageTag: TAG_AUTO,
   provisionSignalKToken: true,
   shareCharts: true,
+  rendering: RENDERING_AUTO,
   memoryLimit: '2g'
 }

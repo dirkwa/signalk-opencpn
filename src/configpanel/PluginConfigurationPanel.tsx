@@ -17,6 +17,7 @@ interface StatusResponse {
   container?: { state?: string; image?: string }
   ready?: boolean
   gpu?: boolean
+  rendering?: 'gpu' | 'software'
   url?: string | null
 }
 
@@ -26,6 +27,12 @@ function stateKind(state: string | undefined): StateKind {
   if (state === 'running') return 'ok'
   if (state === 'stopped' || state === 'missing') return 'warn'
   return 'error'
+}
+
+function renderingLabel(status: StatusResponse | null | undefined): string {
+  if (status?.rendering === 'gpu') return 'GPU through VirtualGL'
+  if (status?.gpu) return 'Software OpenGL (GPU found, not used)'
+  return 'Software OpenGL (no /dev/dri found)'
 }
 
 /**
@@ -57,7 +64,7 @@ export default function PluginConfigurationPanel(): React.ReactElement {
       />
 
       <FieldRow label="Rendering">
-        <span>{status?.gpu ? 'GPU accelerated' : 'CPU (no /dev/dri found)'}</span>
+        <span>{renderingLabel(status)}</span>
       </FieldRow>
 
       {!running && (

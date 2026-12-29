@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SCHEMA_DEFAULTS, type Config } from '../src/config/schema.js'
-import { IMAGE, OPENCPN_DATA_PATH, buildContainerConfig } from '../src/container.js'
+import { IMAGE, OPENCPN_DATA_PATH, buildContainerConfig, imageTag } from '../src/container.js'
 import type { GpuResult } from '../src/gpu.js'
 
 const NO_GPU: GpuResult = { available: false, groups: [] }
@@ -55,6 +55,28 @@ describe('buildContainerConfig', () => {
     expect(c.devices).toEqual(['/dev/dri'])
     expect(c.groupAdd).toEqual(['video', 'render'])
     expect(c.env?.OPENCPN_USE_GPU).toBe('true')
+  })
+
+  it('renders the pi image in software even when /dev/dri is passed', () => {
+    const c = buildContainerConfig(cfg(), GPU, 'pi', HOST_DATA)
+    expect(c.env?.OPENCPN_USE_GPU).toBe('false')
+    // Xpra still gets the devices; only OpenCPN's VirtualGL path is skipped.
+    expect(c.devices).toEqual(['/dev/dri'])
+  })
+
+  it('uses the GPU on the pi image when rendering is set to gpu', () => {
+    const c = buildContainerConfig(cfg({ rendering: 'gpu' }), GPU, 'pi', HOST_DATA)
+    expect(c.env?.OPENCPN_USE_GPU).toBe('true')
+  })
+
+  it('renders in software on x86 when rendering is set to software', () => {
+    const c = buildContainerConfig(cfg({ rendering: 'software' }), GPU, 'x86', HOST_DATA)
+    expect(c.env?.OPENCPN_USE_GPU).toBe('false')
+  })
+
+  it('never asks for GPU rendering without a GPU, whatever the setting', () => {
+    const c = buildContainerConfig(cfg({ rendering: 'gpu' }), NO_GPU, 'pi', HOST_DATA)
+    expect(c.env?.OPENCPN_USE_GPU).toBe('false')
   })
 
   it("never hardcodes upstream's render gid 993", () => {
@@ -139,5 +161,18 @@ describe('buildContainerConfig', () => {
     const snapshot = JSON.stringify(settings)
     buildContainerConfig(settings, GPU, 'x86', HOST_DATA)
     expect(JSON.stringify(settings)).toBe(snapshot)
+  })
+})
+
+describe('imageTag', () => {
+  it('reads the tag of an image reference', () => {
+    expect(imageTag('npgause/opencpn-kiosk:pi')).toBe('pi')
+    expect(imageTag('localhost:5000/npgause/opencpn-kiosk:x86')).toBe('x86')
+  })
+
+  it('returns undefined for a reference without a tag', () => {
+    expect(imageTag('npgause/opencpn-kiosk')).toBeUndefined()
+    expect(imageTag('localhost:5000/npgause/opencpn-kiosk')).toBeUndefined()
+    expect(imageTag('')).toBeUndefined()
   })
 })
