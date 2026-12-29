@@ -114,7 +114,7 @@ export default function (app: OpenCpnApp): Plugin {
    * update the requested tag reverts, so auto-tracking quietly stops.
    */
   function saveSettings(): void {
-    app.savePluginOptions(settings, (err?: unknown) => {
+    app.savePluginOptions(settings, (err?) => {
       if (err) app.error?.(`Failed to save plugin options: ${errMsg(err)}`)
     })
   }
@@ -469,7 +469,7 @@ export default function (app: OpenCpnApp): Plugin {
             )
               ? 'gpu'
               : 'software',
-            url: resolveGuiUrl({ get: (n) => req.get(n) ?? undefined }, settings.port)
+            url: resolveGuiUrl({ get: (n) => req.get(n) }, settings.port)
           })
         })()
       })
