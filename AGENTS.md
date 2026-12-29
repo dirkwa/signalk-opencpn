@@ -113,12 +113,18 @@ Enable `signalk-container` first, then this plugin.
   chars. The scope is optional and names the area, e.g. `fix(charts):`.
   The PR title becomes the squash commit subject, so it follows the same rule
   and has to stand alone as a changelog line.
-- **Release PRs are titled `chore(release): X.Y.Z`.** CodeRabbit's
-  `ignore_title_keywords` matches on the PR title, so a bump titled anything
-  else is reviewed as if it were a feature — which on a one-line version change
-  only surfaces findings about pre-existing code near the diff. (The tag glob
-  in `publish.yml` matches the git tag, and `.github/release.yml` groups the
-  changelog by label, so neither depends on the title.)
+- **Releases are release-please.** On a push to `master` that carries a
+  change users get (`feat`, `fix`, `perf`, `revert`, `type!`, `build(deps)`,
+  a `Release-As:` footer), release-please keeps one `chore(release): X.Y.Z`
+  PR open that bumps `package.json`; its description is the release notes,
+  grouped by the labels `label-by-title.yml` sets from each PR title
+  (`.github/release.yml`). Merging it tags the release, creates the GitHub
+  Release and dispatches `publish.yml`, which publishes to npm through OIDC
+  trusted publishing. Before 1.0.0 a `feat` bumps the minor and a breaking
+  change does too. Squash-merge PRs: the gate reads commit subjects. Never
+  edit the version by hand; a `-beta.N` pre-release is still tagged by hand.
+  CodeRabbit's `ignore_title_keywords` skips the release PR by its
+  `chore(release):` title.
 - **No AI attribution** anywhere — no `Co-Authored-By`, no mention of Claude.
 - Comments explain _why_, not _what_. Every non-obvious decision in this repo
   carries a rationale block; keep that up.
