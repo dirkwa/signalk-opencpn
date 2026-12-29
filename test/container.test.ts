@@ -57,6 +57,28 @@ describe('buildContainerConfig', () => {
     expect(c.env?.OPENCPN_USE_GPU).toBe('true')
   })
 
+  it('renders the pi image in software even when /dev/dri is passed', () => {
+    const c = buildContainerConfig(cfg(), GPU, 'pi', HOST_DATA)
+    expect(c.env?.OPENCPN_USE_GPU).toBe('false')
+    // Xpra still gets the devices; only OpenCPN's VirtualGL path is skipped.
+    expect(c.devices).toEqual(['/dev/dri'])
+  })
+
+  it('uses the GPU on the pi image when rendering is set to gpu', () => {
+    const c = buildContainerConfig(cfg({ rendering: 'gpu' }), GPU, 'pi', HOST_DATA)
+    expect(c.env?.OPENCPN_USE_GPU).toBe('true')
+  })
+
+  it('renders in software on x86 when rendering is set to software', () => {
+    const c = buildContainerConfig(cfg({ rendering: 'software' }), GPU, 'x86', HOST_DATA)
+    expect(c.env?.OPENCPN_USE_GPU).toBe('false')
+  })
+
+  it('never asks for GPU rendering without a GPU, whatever the setting', () => {
+    const c = buildContainerConfig(cfg({ rendering: 'gpu' }), NO_GPU, 'pi', HOST_DATA)
+    expect(c.env?.OPENCPN_USE_GPU).toBe('false')
+  })
+
   it("never hardcodes upstream's render gid 993", () => {
     const c = buildContainerConfig(cfg(), GPU, 'x86', HOST_DATA)
     expect(c.groupAdd).not.toContain(993)

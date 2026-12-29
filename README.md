@@ -17,9 +17,11 @@ updates the container; OpenCPN itself is unmodified.
 - **Right image, automatically** — the upstream image ships architecture-specific
   tags (`x86`, `pi`) and no `latest`; the plugin picks the correct one for your
   machine.
-- **GPU when you have one** — `/dev/dri` is detected at startup and passed
-  through with the correct device groups, falling back to CPU rendering when
-  there is no GPU.
+- **OpenGL everywhere** — on x86, `/dev/dri` is detected at startup and passed
+  through with the correct device groups, and OpenCPN renders on the GPU. On a
+  Raspberry Pi OpenCPN renders OpenGL in software (Mesa llvmpipe), which
+  works on every Pi and draws MBTiles; set **OpenGL rendering** to _GPU_ to
+  try VirtualGL on the Pi's GPU instead.
 - **Finds your instruments** — the container runs with host networking, so
   OpenCPN can discover NMEA sources and the Signal K server over mDNS/multicast.
 - **Settings survive** — charts, routes and waypoints persist in the plugin's

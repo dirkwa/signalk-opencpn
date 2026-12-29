@@ -10,7 +10,13 @@ import {
 } from 'signalk-container-helper'
 import { resolveTag } from './arch.js'
 import { ConfigSchema, SCHEMA_DEFAULTS, type Config } from './config/schema.js'
-import { CONTAINER_NAME, IMAGE, OPENCPN_DATA_PATH, buildContainerConfig } from './container.js'
+import {
+  CONTAINER_NAME,
+  IMAGE,
+  OPENCPN_DATA_PATH,
+  buildContainerConfig,
+  rendersOnGpu
+} from './container.js'
 import { CHARTS_MOUNT, findChartsPath } from './charts.js'
 import { detectGpu, type GpuResult } from './gpu.js'
 import { addChartDirectory, setAuthTokenInConf } from './opencpn-conf.js'
@@ -455,6 +461,13 @@ export default function (app: OpenCpnApp): Plugin {
             container: { state: info.state, image: info.image },
             ready: info.state === 'running',
             gpu: gpu.available,
+            rendering: rendersOnGpu(
+              settings,
+              gpu,
+              settings.resolvedImageTag ?? resolveTag(settings.imageTag)
+            )
+              ? 'gpu'
+              : 'software',
             url: resolveGuiUrl({ get: (n) => req.get(n) ?? undefined }, settings.port)
           })
         })()

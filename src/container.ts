@@ -1,5 +1,6 @@
 import type { ContainerConfig } from 'signalk-container-helper'
-import type { Config } from './config/schema.js'
+import { RENDERING_GPU, RENDERING_SOFTWARE, type Config } from './config/schema.js'
+import { TAG_ARM64 } from './arch.js'
 import type { GpuResult } from './gpu.js'
 import { CHARTS_MOUNT } from './charts.js'
 
@@ -28,6 +29,24 @@ export const OPENCPN_DATA_PATH = `${IMAGE_HOME}/.opencpn`
  * the symptom is "runs for 8 seconds then stops" with nothing in the logs.
  */
 const IMAGE_USER = { inImageUid: 1000, inImageGid: 1000 }
+
+/**
+ * Whether OpenCPN renders through VirtualGL on the passed-through GPU.
+ *
+ * The image's entrypoint runs OpenCPN under `vglrun -d egl` whenever
+ * OPENCPN_USE_GPU is true. That only falls back to software when the
+ * container sees no GPU at all: with /dev/dri present, vglrun binds the first
+ * EGL device, and if it cannot use it OpenCPN gets no OpenGL context, turns
+ * OpenGL off and draws no MBTiles (issue #18, Raspberry Pi 5). The `pi` image
+ * gains little from the GPU anyway — Xpra encodes with x264 in software
+ * there and VirtualGL reads every frame back — so `auto` renders it with
+ * Mesa's llvmpipe in Xvfb, which gives OpenCPN OpenGL on any Pi.
+ */
+export function rendersOnGpu(settings: Config, gpu: GpuResult, tag: string): boolean {
+  if (!gpu.available || settings.rendering === RENDERING_SOFTWARE) return false
+  if (settings.rendering === RENDERING_GPU) return true
+  return tag !== TAG_ARM64
+}
 
 /**
  * Build the declarative spec for the OpenCPN container.
@@ -96,7 +115,7 @@ export function buildContainerConfig(
     env: {
       XPRA_BIND_PORT: String(settings.port),
       XPRA_DISPLAY: ':100',
-      OPENCPN_USE_GPU: String(gpu.available),
+      OPENCPN_USE_GPU: String(rendersOnGpu(settings, gpu, tag)),
       XPRA_USE_GPU: String(gpu.available)
     },
     volumes,
