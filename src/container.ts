@@ -15,7 +15,7 @@ export const CONTAINER_NAME = 'opencpn'
  * rather than written out. Keep it in one piece nowhere in this file.
  */
 const IMAGE_HOME = `/home/ubuntu`
-export const OPENCPN_DATA_PATH = `${IMAGE_HOME}/.opencpn`
+export const OPENCPN_DATA_PATH: string = `${IMAGE_HOME}/.opencpn`
 
 /**
  * The image declares `USER ubuntu` (uid/gid 1000), so signalk-container has to
