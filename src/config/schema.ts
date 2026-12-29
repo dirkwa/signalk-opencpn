@@ -74,7 +74,7 @@ export const ConfigSchema = Type.Object({
       default: RENDERING_AUTO,
       title: 'OpenGL rendering',
       description:
-        'How OpenCPN draws its charts. MBTiles need OpenGL. "GPU" needs a /dev/dri the container can open; without one OpenCPN loses OpenGL altogether, so the Raspberry Pi image renders in software unless you choose GPU.'
+        'How OpenCPN draws its charts; MBTiles need OpenGL. Auto uses the GPU on x86 and software on a Raspberry Pi. GPU applies only when /dev/dri is found, otherwise OpenCPN renders in software. If the container cannot open the GPU it finds, OpenCPN has no OpenGL at all, so choose Software then.'
     }
   ),
   memoryLimit: Type.String({
